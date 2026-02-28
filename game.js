@@ -179,6 +179,10 @@
       e.code === 'ArrowDown' ||
       e.code === 'ArrowLeft' ||
       e.code === 'ArrowRight' ||
+      e.code === 'KeyW' ||
+      e.code === 'KeyA' ||
+      e.code === 'KeyS' ||
+      e.code === 'KeyD' ||
       e.code === 'Space'
     )
       e.preventDefault();
@@ -337,10 +341,10 @@
 
     bgOffset = (bgOffset + 0.5) % 32;
 
-    if (keys['ArrowLeft']) player.x = Math.max(8, player.x - player.speed);
-    if (keys['ArrowRight']) player.x = Math.min(W - player.w - 8, player.x + player.speed);
-    if (keys['ArrowUp']) player.y = Math.max(8, player.y - player.speed);
-    if (keys['ArrowDown']) player.y = Math.min(H - player.h - 8, player.y + player.speed);
+    if (keys['ArrowLeft'] || keys['KeyA']) player.x = Math.max(8, player.x - player.speed);
+    if (keys['ArrowRight'] || keys['KeyD']) player.x = Math.min(W - player.w - 8, player.x + player.speed);
+    if (keys['ArrowUp'] || keys['KeyW']) player.y = Math.max(8, player.y - player.speed);
+    if (keys['ArrowDown'] || keys['KeyS']) player.y = Math.min(H - player.h - 8, player.y + player.speed);
 
     if (player.fireCooldown > 0) player.fireCooldown--;
     if (!overheated && keys['Space'] && player.fireCooldown <= 0 && fireHoldTime < FIRE_HOLD_MAX) {
