@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GUNSTAR STYLE — Side Scroller Shooter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scanlines"></div>
+  <div class="game-wrapper">
+    <div class="game-main">
+      <div class="title">★ StarShatter Delta ★</div>
+      <div class="name-row">
+        <label for="playerName">NAME:</label>
+        <input type="text" id="playerName" placeholder="ENTER NAME" maxlength="12" autocomplete="off" />
+      </div>
+      <div class="hud">
+        <span>SCORE: <span id="score">0</span></span>
+        <span>LIVES: <span id="lives">3</span></span>
+        <span>WAVE: <span id="wave">1</span></span>
+      </div>
+      <canvas id="gameCanvas" width="320" height="180"></canvas>
+      <div class="controls">ARROWS = MOVE &nbsp; SPACE = FIRE</div>
+    </div>
+    <div class="high-scores">
+      <div class="music-toggle" id="musicToggle" title="Click to toggle">MUSIC: <span id="musicState">OFF</span></div>
+      <h3>★ HIGH SCORES ★</h3>
+      <ol id="highScoreList"></ol>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
