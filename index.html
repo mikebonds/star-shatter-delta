@@ -14,16 +14,23 @@
   <div class="game-wrapper">
     <div class="game-main">
       <div class="title">★ StarShatter Delta ★</div>
-      <div class="name-row">
-        <label for="playerName">NAME:</label>
-        <input type="text" id="playerName" placeholder="ENTER NAME" maxlength="12" autocomplete="off" />
-      </div>
       <div class="hud">
         <span>SCORE: <span id="score">0</span></span>
         <span>LIVES: <span id="lives">3</span></span>
         <span>WAVE: <span id="wave">1</span></span>
       </div>
-      <canvas id="gameCanvas" width="320" height="180"></canvas>
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="320" height="180"></canvas>
+        <div id="gameOverOverlay" class="game-over-overlay" style="display: none;">
+          <div class="game-over-overlay-content">
+            <div class="game-over-title">GAME OVER</div>
+            <div class="game-over-high-score">HIGH SCORE #<span id="overlayRank">1</span>! <span class="game-over-name-label">NAME:</span> <input type="text" id="highScoreNameInput" class="game-over-name-input" placeholder="NAME" maxlength="12" autocomplete="off" /></div>
+            <div class="game-over-score">SCORE: <span id="overlayScore">0</span></div>
+            <div class="game-over-hint">PRESS ENTER TO SAVE</div>
+            <div class="game-over-reload">RELOAD TO RETRY</div>
+          </div>
+        </div>
+      </div>
       <div class="controls">ARROWS / WASD = MOVE &nbsp; SPACE = FIRE</div>
     </div>
     <div class="high-scores">

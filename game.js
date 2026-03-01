@@ -33,6 +33,8 @@
   let gameStarted = false;
   let lastScoreSaved = false;
   let newHighScoreRank = 0;
+  let pendingHighScore = false;
+  let pendingScore = 0;
 
   function getHighScores() {
     try {
@@ -51,6 +53,15 @@
     const top = list.slice(0, MAX_HIGH_SCORES);
     localStorage.setItem(HIGH_SCORES_KEY, JSON.stringify(top));
     const idx = top.findIndex((entry) => entry.name === nameTrim && entry.score === pts);
+    return idx >= 0 ? idx + 1 : 0;
+  }
+
+  function getWouldBeHighScoreRank(pts) {
+    const list = getHighScores();
+    list.push({ name: '__pending__', score: pts });
+    list.sort((a, b) => b.score - a.score);
+    const top = list.slice(0, MAX_HIGH_SCORES);
+    const idx = top.findIndex((e) => e.name === '__pending__');
     return idx >= 0 ? idx + 1 : 0;
   }
 
@@ -294,10 +305,16 @@
       gameOver = true;
       stopMusic();
       if (!lastScoreSaved) {
-        const playerName = (document.getElementById('playerName') && document.getElementById('playerName').value) || '';
-        newHighScoreRank = saveHighScore(playerName, score);
-        lastScoreSaved = true;
-        renderHighScores();
+        const rank = getWouldBeHighScoreRank(score);
+        if (rank > 0) {
+          pendingHighScore = true;
+          pendingScore = score;
+          newHighScoreRank = rank;
+        } else {
+          saveHighScore('PLAYER', score);
+          lastScoreSaved = true;
+          renderHighScores();
+        }
       }
     } else {
       player.x = 48;
@@ -497,20 +514,36 @@
     if (gameOver) {
       ctx.fillStyle = 'rgba(0,0,0,0.75)';
       ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = C.enemy;
-      ctx.font = '10px "Press Start 2P"';
-      ctx.textAlign = 'center';
-      ctx.fillText('GAME OVER', W / 2, H / 2 - 24);
-      if (newHighScoreRank > 0) {
-        ctx.fillStyle = C.bullet;
+      const overlay = document.getElementById('gameOverOverlay');
+      if (pendingHighScore && overlay) {
+        overlay.style.display = 'flex';
+        const rankEl = document.getElementById('overlayRank');
+        const inputEl = document.getElementById('highScoreNameInput');
+        if (rankEl) rankEl.textContent = newHighScoreRank;
+        const scoreEl = document.getElementById('overlayScore');
+        if (scoreEl) scoreEl.textContent = score;
+        if (inputEl && !overlay.dataset.focused) {
+          overlay.dataset.focused = '1';
+          inputEl.value = '';
+          inputEl.focus();
+        }
+      } else {
+        if (overlay) overlay.style.display = 'none';
+        ctx.fillStyle = C.enemy;
+        ctx.font = '10px "Press Start 2P"';
+        ctx.textAlign = 'center';
+        ctx.fillText('GAME OVER', W / 2, H / 2 - 24);
+        if (newHighScoreRank > 0) {
+          ctx.fillStyle = C.bullet;
+          ctx.font = '8px "Press Start 2P"';
+          ctx.fillText('HIGH SCORE #' + newHighScoreRank + '!', W / 2, H / 2 - 8);
+        }
+        ctx.fillStyle = C.hud;
         ctx.font = '8px "Press Start 2P"';
-        ctx.fillText('HIGH SCORE #' + newHighScoreRank + '!', W / 2, H / 2 - 8);
+        ctx.fillText('SCORE: ' + score, W / 2, H / 2 + 8);
+        ctx.fillText('RELOAD TO RETRY', W / 2, H / 2 + 26);
+        ctx.textAlign = 'left';
       }
-      ctx.fillStyle = C.hud;
-      ctx.font = '8px "Press Start 2P"';
-      ctx.fillText('SCORE: ' + score, W / 2, H / 2 + 8);
-      ctx.fillText('RELOAD TO RETRY', W / 2, H / 2 + 26);
-      ctx.textAlign = 'left';
     }
   }
 
@@ -518,6 +551,25 @@
     update();
     draw();
     requestAnimationFrame(loop);
+  }
+
+  const overlayInput = document.getElementById('highScoreNameInput');
+  if (overlayInput) {
+    overlayInput.addEventListener('keydown', function (e) {
+      if (e.code === 'Enter' && pendingHighScore) {
+        const name = (e.target.value || '').trim();
+        saveHighScore(name || 'PLAYER', pendingScore);
+        renderHighScores();
+        lastScoreSaved = true;
+        pendingHighScore = false;
+        const ov = document.getElementById('gameOverOverlay');
+        if (ov) {
+          ov.style.display = 'none';
+          delete ov.dataset.focused;
+        }
+        e.target.value = '';
+      }
+    });
   }
 
   loop();
